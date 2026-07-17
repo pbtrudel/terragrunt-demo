@@ -1,0 +1,16 @@
+# Terraform / Terragrunt
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+.terragrunt-cache/
+crash.log
+crash.*.log
+*.backup
+
+# Local overrides
+.terraformrc
+terraform.rc
+
+# Command Code
+.commandcode/
