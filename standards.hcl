@@ -19,7 +19,7 @@ locals {
     pattern             = "%s-%s-%s"    # project-env-component
     pattern_with_suffix = "%s-%s-%s-%s" # project-env-component-suffix
 
-    # Tag key conventions
+    # Tag key conventions — source of truth is tags.hcl (tag_keys).
     tag_keys = {
       project     = "Project"
       environment = "Environment"
@@ -34,8 +34,9 @@ locals {
   }
 
   # ---------------------------------------------------------------------------
-  # VM ROLES — server purpose definitions with approved defaults per tier.
-  # Environment configs reference these to stay compliant with standards.
+  # VM ROLES — server purpose definitions.
+  # Environment configs reference these to construct ingress rules without
+  # hardcoding port lists per environment.
   # ---------------------------------------------------------------------------
   roles = {
 

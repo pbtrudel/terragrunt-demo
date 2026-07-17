@@ -90,6 +90,7 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
+# Private route table: default route points to the NAT gateway.
 resource "aws_route_table" "private" {
   vpc_id = aws_vpc.this.id
 

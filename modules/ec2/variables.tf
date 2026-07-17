@@ -80,6 +80,11 @@ variable "tags" {
   description = "Common tags applied to all resources"
   type        = map(string)
   default     = {}
+
+  validation {
+    condition     = alltrue([for k in ["Project", "Environment", "ManagedBy"] : contains(keys(var.tags), k)])
+    error_message = "Missing required tag(s). Each component must set: Project, Environment, ManagedBy."
+  }
 }
 
 # ---------------------------------------------------------------------------

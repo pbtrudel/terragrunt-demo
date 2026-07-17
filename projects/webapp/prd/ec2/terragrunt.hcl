@@ -1,13 +1,26 @@
+# =============================================================================
+# EC2 — prd
+# =============================================================================
+
 include "root" {
   path = find_in_parent_folders("root.hcl")
 }
 
 locals {
-  project      = read_terragrunt_config(find_in_parent_folders("terragrunt.hcl"))
-  standards    = read_terragrunt_config(find_in_parent_folders("standards.hcl"))
-  env_tier     = "prd"
-  component    = "ec2"
-  name_prefix  = format(local.standards.locals.naming.pattern, local.project.locals.project_name, local.env_tier, local.component)
+  project   = read_terragrunt_config(find_in_parent_folders("terragrunt.hcl"))
+  standards = read_terragrunt_config(find_in_parent_folders("standards.hcl"))
+
+  env_tier = "prd"
+  component = "ec2"
+
+  # e.g. webapp-prd-ec2
+  name_prefix = format(
+    local.standards.locals.naming.pattern,
+    local.project.locals.project_name,
+    local.env_tier,
+    local.component,
+  )
+
   env_defaults = local.standards.locals.env_defaults[local.env_tier]
   allowed_skus = local.standards.locals.ec2_allowed_skus[local.env_tier]
   role         = local.standards.locals.roles.web
@@ -22,15 +35,19 @@ terraform {
 }
 
 inputs = {
-  name_prefix            = local.name_prefix
-  vpc_id                 = dependency.vpc.outputs.vpc_id
-  subnet_ids             = dependency.vpc.outputs.public_subnet_ids
+  name_prefix = local.name_prefix
+  vpc_id      = dependency.vpc.outputs.vpc_id
+  subnet_ids  = dependency.vpc.outputs.public_subnet_ids
+
   vm_role                = "web"
   allowed_instance_types = local.allowed_skus
-  instance_type          = "t3.medium"
-  instance_count         = 3
-  ami_id                 = "ami-0c55b159cbfafe1f0"
-  root_volume_size       = 30
+
+  # Production: three instances across AZs, larger root volume.
+  instance_type    = "t3.medium"
+  instance_count   = 3
+  ami_id           = "ami-0c55b159cbfafe1f0"
+  root_volume_size = 30
+
   ingress_rules = concat(
     [
       for port in local.role.ingress_ports : {
@@ -49,8 +66,9 @@ inputs = {
         protocol    = "tcp"
         cidr_blocks = ["10.30.0.0/16"]
       }
-    ] : []
+    ] : [],
   )
+
   tags = merge(local.project.locals.tags, {
     Environment = local.env_tier
   })

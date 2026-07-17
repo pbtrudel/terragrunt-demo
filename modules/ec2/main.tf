@@ -39,6 +39,8 @@ resource "aws_security_group" "this" {
   })
 }
 
+# EC2 instances distributed across the provided subnets.
+# Root volume is always encrypted gp3.
 resource "aws_instance" "this" {
   count                  = var.instance_count
   ami                    = var.ami_id
